@@ -1,0 +1,21 @@
+{# contact.html #}
+{% extends "base.html" %}
+{% block title %}Contact — StickerDrop{% endblock %}
+{% block content %}
+<div class="container page-content">
+    <h1 class="page-title">Contact</h1>
+    <p class="page-lead">Got a sticker to share? Drop us a message.</p>
+    <form class="contact-form">
+        <label class="form-label" for="name">Name</label>
+        <input class="form-input" type="text" id="name" placeholder="Your name">
+
+        <label class="form-label" for="email">Email</label>
+        <input class="form-input" type="email" id="email" placeholder="you@example.com">
+
+        <label class="form-label" for="message">Message</label>
+        <textarea class="form-input form-textarea" id="message" rows="5" placeholder="Tell us something…"></textarea>
+
+        <button type="submit" class="btn btn-primary">Send message</button>
+    </form>
+</div>
+{% endblock %}

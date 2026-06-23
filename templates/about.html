@@ -1,0 +1,11 @@
+{# about.html #}
+{% extends "base.html" %}
+{% block title %}About — StickerDrop{% endblock %}
+{% block content %}
+<div class="container page-content">
+    <h1 class="page-title">About StickerDrop</h1>
+    <p class="page-lead">A gallery built for sticker lovers, by a sticker lover.</p>
+    <p>StickerDrop is a place to discover, browse, and download stickers organised by categories and tags. Built with Flask, MySQL, and a lot of care.</p>
+    <a href="{{ url_for('stickers') }}" class="btn btn-primary" style="margin-top:2rem">Browse the gallery →</a>
+</div>
+{% endblock %}

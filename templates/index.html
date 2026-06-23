@@ -1,0 +1,83 @@
+{# ============================================================
+   index.html — Homepage
+   Extends base.html and fills in the {% block content %} slot.
+   Receives two variables from app.py:
+     - featured   → list of the 6 newest Sticker objects
+     - categories → list of all Category objects
+============================================================ #}
+{% extends "base.html" %}
+
+{% block title %}StickerDrop — Sticker Gallery{% endblock %}
+
+{% block content %}
+
+{# ── HERO SECTION ─────────────────────────────────────────── #}
+<section class="hero">
+    <div class="hero-inner">
+        <p class="hero-eyebrow">Free stickers, all vibes</p>
+        <h1 class="hero-title">Your next favourite<br>sticker lives here.</h1>
+        <p class="hero-sub">Browse hundreds of stickers by category, tag, or mood.</p>
+        <a href="{{ url_for('stickers') }}" class="btn btn-primary">Browse Gallery →</a>
+    </div>
+
+    {# Floating sticker previews — purely decorative #}
+    <div class="hero-floats" aria-hidden="true">
+        {% for sticker in featured[:3] %}
+        <div class="float-card float-{{ loop.index }}">
+            <img src="{{ sticker.image_url }}" alt="{{ sticker.title }}">
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+
+{# ── CATEGORIES STRIP ─────────────────────────────────────── #}
+<section class="section">
+    <div class="container">
+        <h2 class="section-title">Browse by category</h2>
+
+        <div class="category-grid">
+            {# Loop through every category and render a clickable card #}
+            {% for cat in categories %}
+            <a href="{{ url_for('stickers', category=cat.id) }}" class="category-card">
+                <span class="cat-name">{{ cat.name }}</span>
+                {# Count how many stickers are in this category #}
+                <span class="cat-count">{{ cat.stickers | length }}</span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+
+{# ── FEATURED STICKERS ────────────────────────────────────── #}
+<section class="section section-alt">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Latest drops</h2>
+            <a href="{{ url_for('stickers') }}" class="see-all">See all →</a>
+        </div>
+
+        <div class="sticker-grid">
+            {# Loop through the 6 featured stickers passed from app.py #}
+            {% for sticker in featured %}
+            <a href="{{ url_for('sticker_detail', sticker_id=sticker.id) }}" class="sticker-card">
+                <div class="sticker-img-wrap">
+                    <img src="{{ sticker.image_url }}" alt="{{ sticker.title }}" class="sticker-img" loading="lazy">
+                </div>
+                <div class="sticker-info">
+                    <h3 class="sticker-title">{{ sticker.title }}</h3>
+
+                    {# Show category badge if the sticker has one #}
+                    {% if sticker.category %}
+                    <span class="badge">{{ sticker.category.name }}</span>
+                    {% endif %}
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,88 @@
+{# ============================================================
+   base.html — The master layout template
+   
+   Every other page "extends" this file. Think of it as a 
+   picture frame — the frame stays the same, only the picture 
+   (the content block) changes per page.
+   
+   Jinja2 syntax:
+     {% block name %}...{% endblock %}  → a slot other pages can fill
+     {{ variable }}                     → prints a variable's value
+     {% for item in list %}             → a loop
+     {% if condition %}                 → a condition
+============================================================ #}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    {# Each page can set its own title; if it doesn't, use this default #}
+    <title>{% block title %}StickerDrop{% endblock %}</title>
+
+    {# Google Fonts — loaded from the web #}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    {# Our main stylesheet — url_for() builds the correct path automatically #}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    {# Extra CSS that individual pages can add (optional) #}
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+    {# ── NAVIGATION BAR ──────────────────────────────────── #}
+    <nav class="navbar">
+        <div class="nav-inner">
+
+            {# Logo / Brand name — links to homepage #}
+            <a href="{{ url_for('index') }}" class="nav-logo">
+                <span class="logo-icon">◈</span> StickerDrop
+            </a>
+
+            {# Main nav links #}
+            <ul class="nav-links">
+                <li><a href="{{ url_for('index') }}"    class="nav-link">Home</a></li>
+                <li><a href="{{ url_for('stickers') }}" class="nav-link">Gallery</a></li>
+                <li><a href="{{ url_for('about') }}"    class="nav-link">About</a></li>
+                <li><a href="{{ url_for('contact') }}"  class="nav-link">Contact</a></li>
+            </ul>
+
+            {# Mini search bar in the nav #}
+            <form action="{{ url_for('stickers') }}" method="GET" class="nav-search">
+                <input type="text" name="q" placeholder="Search stickers…" class="nav-search-input">
+                <button type="submit" class="nav-search-btn">⌕</button>
+            </form>
+
+        </div>
+    </nav>
+
+    {# ── MAIN CONTENT ─────────────────────────────────────── #}
+    {# This block is replaced by each page's unique content #}
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    {# ── FOOTER ───────────────────────────────────────────── #}
+    <footer class="footer">
+        <div class="footer-inner">
+            <span class="footer-logo">◈ StickerDrop</span>
+            <p class="footer-text">A place for sticker lovers.</p>
+            <div class="footer-links">
+                <a href="{{ url_for('stickers') }}">Gallery</a>
+                <a href="{{ url_for('about') }}">About</a>
+                <a href="{{ url_for('contact') }}">Contact</a>
+            </div>
+        </div>
+    </footer>
+
+    {# Our main JavaScript file #}
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+    {# Extra JS that individual pages can add (optional) #}
+    {% block extra_js %}{% endblock %}
+
+</body>
+</html>

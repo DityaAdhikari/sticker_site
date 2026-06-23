@@ -1,0 +1,105 @@
+{# ============================================================
+   sticker_detail.html — Single sticker detail page
+   URL: /stickers/<id>
+   Receives from app.py:
+     - sticker → the Sticker object (with .tags and .category)
+     - related → up to 4 related Sticker objects (same category)
+============================================================ #}
+{% extends "base.html" %}
+
+{% block title %}{{ sticker.title }} — StickerDrop{% endblock %}
+
+{% block content %}
+<div class="container">
+
+    {# Breadcrumb navigation — shows the path: Gallery > Category > Title #}
+    <nav class="breadcrumb" aria-label="breadcrumb">
+        <a href="{{ url_for('stickers') }}">Gallery</a>
+        {% if sticker.category %}
+        <span class="breadcrumb-sep">›</span>
+        <a href="{{ url_for('stickers', category=sticker.category_id) }}">{{ sticker.category.name }}</a>
+        {% endif %}
+        <span class="breadcrumb-sep">›</span>
+        <span>{{ sticker.title }}</span>
+    </nav>
+
+    {# ── DETAIL LAYOUT ─────────────────────────────────────── #}
+    <div class="detail-layout">
+
+        {# Left: Large sticker image #}
+        <div class="detail-image-wrap">
+            <img
+                src="{{ sticker.image_url }}"
+                alt="{{ sticker.title }}"
+                class="detail-image"
+            >
+        </div>
+
+        {# Right: Info panel #}
+        <div class="detail-info">
+            <h1 class="detail-title">{{ sticker.title }}</h1>
+
+            {# Category badge #}
+            {% if sticker.category %}
+            <a href="{{ url_for('stickers', category=sticker.category_id) }}" class="badge badge-lg">
+                {{ sticker.category.name }}
+            </a>
+            {% endif %}
+
+            {# Description #}
+            {% if sticker.description %}
+            <p class="detail-desc">{{ sticker.description }}</p>
+            {% endif %}
+
+            {# Tags list #}
+            {% if sticker.tags %}
+            <div class="detail-tags">
+                <p class="detail-meta-label">Tags</p>
+                <div class="tag-row">
+                    {# Each tag is a clickable link that searches for that tag #}
+                    {% for tag in sticker.tags %}
+                    <a href="{{ url_for('stickers', q=tag.tag_name) }}" class="tag tag-link">
+                        #{{ tag.tag_name }}
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            {# Added date #}
+            {% if sticker.created_at %}
+            <p class="detail-meta-label">Added</p>
+            <p class="detail-meta-value">{{ sticker.created_at.strftime('%B %d, %Y') }}</p>
+            {% endif %}
+
+            {# Download button — links directly to the image URL #}
+            <a href="{{ sticker.image_url }}" download class="btn btn-primary" style="margin-top: 2rem;">
+                ↓ Download Sticker
+            </a>
+
+        </div>
+
+    </div>{# end detail-layout #}
+
+
+    {# ── RELATED STICKERS ─────────────────────────────────── #}
+    {% if related %}
+    <section class="related-section">
+        <h2 class="section-title">More from {{ sticker.category.name if sticker.category }}</h2>
+        <div class="sticker-grid sticker-grid-sm">
+            {% for s in related %}
+            <a href="{{ url_for('sticker_detail', sticker_id=s.id) }}" class="sticker-card">
+                <div class="sticker-img-wrap">
+                    <img src="{{ s.image_url }}" alt="{{ s.title }}" class="sticker-img" loading="lazy">
+                </div>
+                <div class="sticker-info">
+                    <h3 class="sticker-title">{{ s.title }}</h3>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+</div>
+{% endblock %}

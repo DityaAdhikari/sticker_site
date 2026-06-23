@@ -1,0 +1,125 @@
+{# ============================================================
+   stickers.html — Gallery page
+   Receives from app.py:
+     - stickers        → filtered list of Sticker objects
+     - categories      → all categories for the filter sidebar
+     - search_query    → what the user searched (string, may be empty)
+     - active_category → the currently selected category ID (or None)
+============================================================ #}
+{% extends "base.html" %}
+
+{% block title %}Gallery — StickerDrop{% endblock %}
+
+{% block content %}
+<div class="gallery-layout container">
+
+    {# ── LEFT SIDEBAR — Filters ───────────────────────────── #}
+    <aside class="filter-sidebar">
+        <h2 class="sidebar-title">Filters</h2>
+
+        {# Search form — GET method puts the search term in the URL as ?q=... #}
+        <form action="{{ url_for('stickers') }}" method="GET" class="search-form">
+
+            {# Keep the active category when searching #}
+            {% if active_category %}
+            <input type="hidden" name="category" value="{{ active_category }}">
+            {% endif %}
+
+            <label class="filter-label" for="search-input">Search</label>
+            <div class="search-wrap">
+                <input
+                    id="search-input"
+                    type="text"
+                    name="q"
+                    value="{{ search_query }}"
+                    placeholder="Title or tag…"
+                    class="search-input"
+                >
+                <button type="submit" class="search-btn">⌕</button>
+            </div>
+        </form>
+
+        {# Category filter list #}
+        <div class="filter-group">
+            <p class="filter-label">Category</p>
+
+            {# "All" link — clears the category filter but keeps the search query #}
+            <a href="{{ url_for('stickers', q=search_query if search_query else None) }}"
+               class="filter-pill {% if not active_category %}active{% endif %}">
+                All
+            </a>
+
+            {# One pill per category #}
+            {% for cat in categories %}
+            <a href="{{ url_for('stickers', category=cat.id, q=search_query if search_query else None) }}"
+               class="filter-pill {% if active_category == cat.id %}active{% endif %}">
+                {{ cat.name }}
+                <span class="pill-count">{{ cat.stickers | length }}</span>
+            </a>
+            {% endfor %}
+        </div>
+
+    </aside>
+
+    {# ── MAIN CONTENT — Sticker grid ─────────────────────── #}
+    <div class="gallery-main">
+
+        {# Result count header #}
+        <div class="gallery-header">
+            <h1 class="gallery-title">
+                {% if search_query %}
+                    Results for "{{ search_query }}"
+                {% elif active_category %}
+                    {# Find the active category name to display it #}
+                    {% for cat in categories %}
+                        {% if cat.id == active_category %}{{ cat.name }}{% endif %}
+                    {% endfor %}
+                {% else %}
+                    All Stickers
+                {% endif %}
+            </h1>
+            <span class="result-count">{{ stickers | length }} sticker{{ 's' if stickers | length != 1 }}</span>
+        </div>
+
+        {# ── STICKER GRID ──────────────────────────────────── #}
+        {% if stickers %}
+        <div class="sticker-grid">
+            {% for sticker in stickers %}
+            <a href="{{ url_for('sticker_detail', sticker_id=sticker.id) }}" class="sticker-card">
+                <div class="sticker-img-wrap">
+                    <img src="{{ sticker.image_url }}" alt="{{ sticker.title }}" class="sticker-img" loading="lazy">
+                </div>
+                <div class="sticker-info">
+                    <h3 class="sticker-title">{{ sticker.title }}</h3>
+                    {% if sticker.category %}
+                    <span class="badge">{{ sticker.category.name }}</span>
+                    {% endif %}
+                    {# Show up to 3 tags below the title #}
+                    <div class="tag-row">
+                        {% for tag in sticker.tags[:3] %}
+                        <span class="tag">#{{ tag.tag_name }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+
+        {% else %}
+        {# ── EMPTY STATE — shown when no stickers match the filter #}
+        <div class="empty-state">
+            <p class="empty-icon">◈</p>
+            <h2>No stickers found</h2>
+            {% if search_query %}
+            <p>No results for "{{ search_query }}". Try a different search.</p>
+            {% else %}
+            <p>No stickers in this category yet.</p>
+            {% endif %}
+            <a href="{{ url_for('stickers') }}" class="btn btn-secondary">Clear filters</a>
+        </div>
+        {% endif %}
+
+    </div>{# end gallery-main #}
+
+</div>{# end gallery-layout #}
+{% endblock %}
